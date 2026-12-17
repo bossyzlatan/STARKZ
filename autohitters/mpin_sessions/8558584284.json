@@ -1,0 +1,29 @@
+{
+  "phone": "916369873296",
+  "user_id": "111578608",
+  "auth_token": "@@_111578608_794404c3-9b59-42ab-bd35-a916421b36a7",
+  "user_w_id": "OTE2MzY5ODczMjk2",
+  "user_name": "Sanjay",
+  "email": "",
+  "city": "New Delhi",
+  "locality": "Chandni Chowk",
+  "lat": "28.6505942",
+  "lon": "77.2303284",
+  "config": {
+    "key": "kQLMCQBrfevxhzuPpFWT",
+    "version": "5001",
+    "captcha": "6Ld16sUhAAAAAFvZrLRlgs1FMOK-NDAgMyeXTZai",
+    "ts": 1796363330.2195172
+  },
+  "cookies": {
+    "is_new_user": "false",
+    "locality": "Chandni%20Chowk",
+    "city": "New%20Delhi",
+    "lat": "28.6505942",
+    "lon": "77.2303284",
+    "user_id": "111578608",
+    "auth_token": "%40%40_111578608_794404c3-9b59-42ab-bd35-a916421b36a7",
+    "user_w_id": "OTE2MzY5ODczMjk2",
+    "_GRECAPTCHA": "09AKhCRwgPqULt0QZ29ScRDl1Rb8fqLcvZPOOZJfWKsyZYpWBs9H0E-sfTxQG9hbpC-gyvMqR31NVVfkdQw5wH9tc"
+  }
+}
