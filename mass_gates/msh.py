@@ -233,10 +233,10 @@ _start_msh_gc()
 router = Router()
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# WORKING API ENDPOINTS (4 APIs + Local Go API)
+# WORKING API ENDPOINTS (Railway API - same as sitechk.py)
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 API_URLS = [
-    "http://web-production-44d7a9da.up.railway.app",  # Local Go API (primary)
+    "http://web-production-44d7a9da.up.railway.app",
 ]
 API_BASE_URL = API_URLS[0]
 API_KEY = "CHIRAG"
@@ -866,7 +866,7 @@ async def process_card_api(
                 proxy_status = "Unknown"
 
                 # Parse price and currency from API response
-                # Go API returns: Price: "1.23 USD", Currency: "USD"
+                # Railway/Go API returns: Price: "1.23 USD" or "?", Currency: "USD"
                 price_str = str(raw_price).strip()
                 currency = data.get("Currency", "USD").strip()
                 price = price_str
