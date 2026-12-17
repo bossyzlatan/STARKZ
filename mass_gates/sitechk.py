@@ -617,22 +617,36 @@ async def check_site_status(site_url: str) -> tuple:
                     except ValueError:
                         actual_price = -1.0
 
-            # PRICE CONSTRAINT: Must be between $0.50 and $3.00
-            if MIN_PRICE <= actual_price <= MAX_PRICE:
-                formatted_price = format_price_with_currency(actual_price, currency)
-                msg_display = f"{formatted_price} | {response_msg}"
+            # Only apply price filter for CHARGED/APPROVED responses
+            # For DECLINED responses, the API returns "?" for price, so don't filter
+            response_upper = response_msg.upper()
+            is_charged = response_upper in ("ORDER_PLACED", "CHARGED", "ORDER_PAID", "ORDER_SUBMITTED")
+            is_approved = response_upper in ("INSUFFICIENT_FUNDS", "3DS_REQUIRED", "INCORRECT_CVC", "INCORRECT_ZIP", "OTP_REQUIRED")
+            
+            if is_charged or is_approved:
+                # Apply price constraint only for charged/approved cards
+                if MIN_PRICE <= actual_price <= MAX_PRICE:
+                    formatted_price = format_price_with_currency(actual_price, currency)
+                    msg_display = f"{formatted_price} | {response_msg}"
+                    return site_url, "KEEP", {
+                        "Price": actual_price,
+                        "Gateway": gateway,
+                        "Currency": currency
+                    }, msg_display
+                else:
+                    formatted_price = format_price_with_currency(actual_price, currency)
+                    return site_url, "REMOVE", {
+                        "Price": actual_price,
+                        "Gateway": gateway,
+                        "Currency": currency
+                    }, f"Price {formatted_price} out of range ({PRICE_RANGE_LABEL}) | {response_msg}"
+            else:
+                # DECLINED or other response - site is alive, keep it regardless of price
                 return site_url, "KEEP", {
                     "Price": actual_price,
                     "Gateway": gateway,
                     "Currency": currency
-                }, msg_display
-            else:
-                formatted_price = format_price_with_currency(actual_price, currency)
-                return site_url, "REMOVE", {
-                    "Price": actual_price,
-                    "Gateway": gateway,
-                    "Currency": currency
-                }, f"Price {formatted_price} out of range ({PRICE_RANGE_LABEL}) | {response_msg}"
+                }, f"{response_msg}"
 
         # Truly unknown response after a successful API call
         return site_url, "REMOVE", {
