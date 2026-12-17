@@ -232,14 +232,11 @@ _start_msh_gc()
 
 router = Router()
 
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# WORKING API ENDPOINTS (4 APIs)
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# WORKING API ENDPOINTS (4 APIs + Local Go API)
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 API_URLS = [
-    "https://web-production-463b50e9.up.railway.app/shopify",
-    "https://web-production-814849fe.up.railway.app/shopify",
-    "https://web-production-e9506692.up.railway.app/shopify",
-    "https://web-production-2b0349cc.up.railway.app/shopify",
+    "http://web-production-44d7a9da.up.railway.app",  # Local Go API (primary)
 ]
 API_BASE_URL = API_URLS[0]
 API_KEY = "CHIRAG"
@@ -841,7 +838,11 @@ async def process_card_api(
                 proxy = part
                 break
     
-    api_url = f"{base}?site={quote(site)}&cc={quote(cc_formatted)}&proxy={quote(proxy)}&key={API_KEY}"
+    # Check if using local Go API (no /shopify path)
+    if base.startswith("http://127.0.0.1") or base.startswith("http://localhost"):
+        api_url = f"{base}?cc={quote(cc_formatted)}&proxy={quote(proxy)}&site={quote(site)}"
+    else:
+        api_url = f"{base}?site={quote(site)}&cc={quote(cc_formatted)}&proxy={quote(proxy)}&key={API_KEY}"
 
     logging.debug(f"[API] Processing {cc[:6]}**** via {mask_proxy(proxy)}")
 
@@ -865,21 +866,15 @@ async def process_card_api(
                 proxy_status = "Unknown"
 
                 # Parse price and currency from API response
+                # Go API returns: Price: "1.23 USD", Currency: "USD"
                 price_str = str(raw_price).strip()
-                currency = "USD"
+                currency = data.get("Currency", "USD").strip()
                 price = price_str
-                currencies = ("USD", "EUR", "GBP", "INR", "CAD", "AUD", "NZD", "CHF", "JPY", "SGD", "HKD", "PKR", "BDT", "MYR", "IDR", "PHP", "THB", "VND", "KRW", "CNY", "HKD", "TWD", "AED", "SAR", "QAR", "KWD", "BHD", "OMR", "EGP", "TRY", "ZAR", "BRL", "MXN", "ARS", "CLP", "COP", "PEN", "PLN", "CZK", "HUF", "RON", "BGN", "HRK", "SEK", "NOK", "DKK", "ISK", "RUB", "UAH", "GEL", "AZN", "KZT", "UZS", "$", "€", "£", "₹", "₽", "¥", "₩")
-                found_curr = None
-                for curr in currencies:
-                    if re.search(r'(?<![A-Z])' + re.escape(curr) + r'(?![A-Z])', price_str):
-                        found_curr = curr
-                if found_curr:
-                    currency = found_curr
-                    price = price_str.replace(found_curr, "").strip() or price_str
-                    for c in currencies:
-                        price = re.sub(r'(?<![A-Z])' + re.escape(c) + r'(?![A-Z])', '', price).strip()
-                if price == "":
-                    price = price_str
+
+                # Extract numeric price from "1.23 USD" format
+                price_match = re.search(r'([\d,]+\.?\d*)', price_str.replace(',', ''))
+                if price_match:
+                    price = price_match.group(1)
 
                 return (success, api_response, site, gateway, price, currency, proxy_status, http_status)
             else:
