@@ -26,10 +26,7 @@ TEST_CARD = "4000223372377978|05|29|651"
 
 # API Configuration
 API_URLS = [
-    "https://web-production-463b50e9.up.railway.app/shopify",
-    "https://web-production-814849fe.up.railway.app/shopify",
-    "https://web-production-e9506692.up.railway.app/shopify",
-    "https://web-production-2b0349cc.up.railway.app/shopify",
+    "http://web-production-44d7a9da.up.railway.app",
 ]
 API_BASE_URL = API_URLS[0]
 API_KEY = "CHIRAG"
